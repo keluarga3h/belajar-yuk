@@ -1093,6 +1093,38 @@ function smGambarGaris(a, b){
   $('smGaris').appendChild(g);
 }
 </script>
+
+<script>
+(function(){
+  const API = 'TEMPEL_URL_EXEC';
+  if(localStorage.getItem('by_aktif') === '1') return;
+  let hp = localStorage.getItem('by_hp');
+  if(!hp){
+    hp = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    localStorage.setItem('by_hp', hp);
+  }
+  const layar = document.createElement('div');
+  layar.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#fff7e0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px';
+  layar.innerHTML = '<h1>Belajar Yuk! 🔒</h1><p>Masukkan kode pembelian</p>' +
+    '<input id="byKode" style="font-size:1.4rem;padding:12px;width:100%;max-width:280px;text-align:center;text-transform:uppercase;user-select:text">' +
+    '<button id="byBuka" class="tes">Buka</button><p id="byPesan"></p>' +
+    '<a href="https://lynk.id/hamzahhasan">Belum punya kode? Beli di sini</a>';
+  document.body.appendChild(layar);
+  $('byBuka').onclick = async () => {
+    const kode = $('byKode').value.trim();
+    if(!kode) return;
+    $('byPesan').textContent = 'Memeriksa...';
+    try{
+      const r = await fetch(API + '?kode=' + encodeURIComponent(kode) + '&hp=' + hp);
+      const h = await r.text();
+      if(h === 'ok'){ localStorage.setItem('by_aktif', '1'); layar.remove(); return; }
+      $('byPesan').textContent = h === 'penuh' ? 'Kode sudah dipakai di 2 perangkat.' : 'Kode salah.';
+    }catch(e){
+      $('byPesan').textContent = 'Gagal memeriksa. Cek internet.';
+    }
+  };
+})();
+</script>
   
 </body>
 </html>
